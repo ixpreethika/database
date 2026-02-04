@@ -1,0 +1,174 @@
+
+CREATE DATABASE COLLEGE_DB;
+USE COLLEGE_DB;
+
+TASK 1 — CREATE TABLES
+STUDENTS
+CREATE TABLE students (
+    student_id BIGINT PRIMARY KEY,
+    name VARCHAR(100),
+    email VARCHAR(150) UNIQUE,
+    age INT,
+    join_date DATE,
+    active_flag BIT DEFAULT 1
+);
+
+COURSES
+CREATE TABLE courses (
+    course_id INT PRIMARY KEY,
+    course_name VARCHAR(100) NOT NULL,
+    fees DECIMAL(10,2)
+);
+
+ENROLLMENTS (Initial – later fixed)
+CREATE TABLE enrollments (
+    enroll_id BIGINT PRIMARY KEY,
+    student_id BIGINT,
+    course_id INT,
+    enroll_timestamp TIMESTAMP,
+    CONSTRAINT fk_student FOREIGN KEY (student_id) REFERENCES students(student_id),
+    CONSTRAINT fk_course FOREIGN KEY (course_id) REFERENCES courses(course_id)
+);
+
+TASK 2 — INSERT SAMPLE DATA
+Insert Students (10)
+INSERT INTO students VALUES
+(1000000001,'A','a@example.com',20,'2024-01-15',1),
+(1000000002,'B','b@example.com',22,'2024-01-20',1),
+(1000000003,'C','c@example.com',21,'2024-02-01',1),
+(1000000004,'D','d@example.com',23,'2024-02-10',1),
+(1000000005,'E','e@example.com',24,'2024-02-18',0),
+(1000000006,'F','f@example.com',22,'2024-03-01',1),
+(1000000007,'G','g@example.com',21,'2024-03-05',1),
+(1000000008,'H','h@example.com',20,'2024-03-10',1),
+(1000000009,'I','i@example.com',25,'2024-03-15',0),
+(1000000010,'J','j@example.com',23,'2024-03-20',1);
+
+Insert Courses (5)
+INSERT INTO courses VALUES
+(101,'Database Fundamentals',499.99),
+(102,'Java Programming',699.50),
+(103,'Web Development',599.00),
+(104,'Data Structures',799.75),
+(105,'Cloud Computing',899.99);
+
+CREATE TABLE enrollments (
+    enroll_id BIGINT PRIMARY KEY,
+    student_id BIGINT,
+    course_id INT,
+    enroll_timestamp DATETIME2 DEFAULT SYSDATETIME(),
+    CONSTRAINT fk_student FOREIGN KEY (student_id) REFERENCES students(student_id),
+    CONSTRAINT fk_course FOREIGN KEY (course_id) REFERENCES courses(course_id)
+);
+
+Insert Enrollments (15)
+INSERT INTO enrollments VALUES
+(9000000001,1000000001,101,'2024-03-21 10:15'),
+(9000000002,1000000001,102,'2024-03-22 11:30'),
+(9000000003,1000000002,101,'2024-03-22 09:45'),
+(9000000004,1000000002,103,'2024-03-23 14:10'),
+(9000000005,1000000003,104,'2024-03-24 16:00'),
+(9000000006,1000000003,105,'2024-03-25 13:20'),
+(9000000007,1000000004,102,'2024-03-26 10:00'),
+(9000000008,1000000004,103,'2024-03-26 15:45'),
+(9000000009,1000000005,101,'2024-03-27 12:30'),
+(9000000010,1000000006,104,'2024-03-28 09:15'),
+(9000000011,1000000006,105,'2024-03-28 11:50'),
+(9000000012,1000000007,103,'2024-03-29 14:00'),
+(9000000013,1000000008,102,'2024-03-30 10:10'),
+(9000000014,1000000009,105,'2024-03-30 16:25'),
+(9000000015,1000000010,104,'2024-03-31 09:40');
+
+TASK 3 — INSERT / UPDATE / DELETE / ALTER
+Insert Additional Data
+INSERT INTO students VALUES
+(1000000011,'K','k@example.com',26,'2024-04-01',1),
+(1000000012,'L','l@example.com',24,'2024-04-05',1),
+(1000000013,'M','m@example.com',28,'2024-04-10',1);
+
+INSERT INTO courses VALUES
+(106,'AI Engineering',2499.99);
+
+INSERT INTO enrollments VALUES
+(9000000016,1000000011,106,'2024-04-11 10:00'),
+(9000000017,1000000012,104,'2024-04-12 11:30'),
+(9000000018,1000000013,105,'2024-04-13 14:45');
+
+UPDATE
+UPDATE students SET age = 30 WHERE student_id = 1000000003;
+UPDATE students SET active_flag = 0 WHERE student_id IN (1000000002,1000000011);
+UPDATE courses SET fees = fees * 1.10;
+
+DELETE 
+DELETE FROM enrollments WHERE student_id = 1000000013;
+DELETE FROM students WHERE student_id = 1000000013;
+
+DELETE FROM enrollments
+WHERE course_id IN (SELECT course_id FROM courses WHERE fees < 1000);
+DELETE FROM courses WHERE fees < 1000;
+
+DELETE FROM enrollments WHERE enroll_timestamp < '2024-03-25';
+
+ALTER
+ALTER TABLE students ALTER COLUMN name VARCHAR(200);
+
+EXEC sp_rename 'students.join_date','registration_date','COLUMN';
+
+ALTER TABLE students ADD phone_number VARCHAR(15);
+
+TASK 4 — WHERE / AND / OR / LIKE / NULL
+SELECT * FROM students WHERE age > 21;
+SELECT * FROM students WHERE active_flag = 1;
+SELECT * FROM courses WHERE fees BETWEEN 1000 AND 5000;
+SELECT * FROM students WHERE age IN (20,22,25);
+
+SELECT * FROM students WHERE age > 20 AND active_flag = 1;
+SELECT * FROM students WHERE age < 20 OR active_flag = 0;
+
+SELECT * FROM courses WHERE fees > 2000 AND course_name LIKE '%Data%';
+SELECT * FROM courses WHERE course_name LIKE 'AI%';
+SELECT * FROM students WHERE email LIKE '%example.com';
+
+NULL
+INSERT INTO students (student_id,name,email,age,registration_date,active_flag)
+VALUES (1000000014,'Null Age Student','nullage@example.com',NULL,'2024-04-15',1);
+
+SELECT * FROM students WHERE age IS NULL;
+SELECT * FROM students WHERE age IS NOT NULL;
+
+TASK 5 — AGGREGATES / GROUP BY / HAVING
+SELECT COUNT(*) FROM students;
+SELECT COUNT(*) FROM students WHERE active_flag = 1;
+
+SELECT SUM(fees) FROM courses;
+SELECT AVG(fees) FROM courses;
+SELECT SUM(fees) FROM courses WHERE fees > 2000;
+
+SELECT MIN(age) FROM students;
+SELECT MAX(fees) FROM courses;
+SELECT MAX(registration_date) FROM students;
+SELECT MIN(registration_date) FROM students;
+
+SELECT active_flag, COUNT(*) FROM students GROUP BY active_flag;
+SELECT age, COUNT(*) FROM students GROUP BY age;
+SELECT course_name, SUM(fees) FROM courses GROUP BY course_name;
+
+SELECT course_id, COUNT(*) FROM enrollments GROUP BY course_id HAVING COUNT(*) > 2;
+SELECT active_flag, AVG(age) FROM students GROUP BY active_flag HAVING AVG(age) > 21;
+
+TASK 6 — COMBINED QUERIES
+SELECT * FROM students WHERE age > 20 ORDER BY age;
+
+SELECT COUNT(*) FROM students WHERE name LIKE '%a%';
+
+SELECT * FROM courses
+WHERE fees BETWEEN 1000 AND 5000
+ORDER BY fees;
+
+SELECT * FROM students
+WHERE active_flag = 0 AND age IS NOT NULL;
+
+SELECT student_id, COUNT(*) AS enrollment_count
+FROM enrollments
+GROUP BY student_id
+HAVING COUNT(*) > 1;
